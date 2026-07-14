@@ -1,0 +1,718 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050608" />
+  <title>Nothing's Here</title>
+
+  <style>
+    :root{
+      --bg:#050608;
+      --panel:#0e1014;
+      --panel-soft:#14171c;
+      --text:#f4f5f6;
+      --muted:#8f959f;
+      --line:rgba(255,255,255,.08);
+      --soft:rgba(255,255,255,.045);
+    }
+
+    *{
+      box-sizing:border-box;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    html{
+      min-height:100%;
+      scroll-behavior:smooth;
+    }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%,rgba(255,255,255,.07),transparent 28%),
+        radial-gradient(circle at 12% 92%,rgba(255,255,255,.035),transparent 24%),
+        var(--bg);
+    }
+
+    button,a{
+      font:inherit;
+    }
+
+    .app{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .screen{
+      width:min(920px,100%);
+      min-height:580px;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      animation:fadeIn .55s ease both;
+    }
+
+    .screen.active{
+      display:flex;
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:none}
+    }
+
+    .center,
+    .analysis,
+    .identity{
+      width:min(760px,100%);
+      text-align:center;
+    }
+
+    .eyebrow{
+      margin-bottom:18px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.2em;
+      font-size:.72rem;
+      font-weight:800;
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(4rem,14vw,9rem);
+      line-height:.88;
+      letter-spacing:-.075em;
+      font-weight:800;
+    }
+
+    h2{
+      margin:0;
+      font-size:clamp(2.4rem,7vw,4.8rem);
+      line-height:1;
+      letter-spacing:-.05em;
+    }
+
+    .subtitle{
+      margin:24px auto 0;
+      max-width:590px;
+      color:var(--muted);
+      font-size:1.05rem;
+      line-height:1.75;
+    }
+
+    .ghost-line{
+      margin-top:18px;
+      color:#d7d9dd;
+      font-size:1.08rem;
+    }
+
+    .button-row{
+      margin-top:34px;
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+      min-height:54px;
+      position:relative;
+    }
+
+    .btn{
+      min-width:132px;
+      padding:13px 21px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      cursor:pointer;
+      transition:.2s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .btn:hover{
+      transform:translateY(-2px);
+    }
+
+    .btn-primary{
+      background:var(--text);
+      color:#08090b;
+      border-color:transparent;
+      font-weight:800;
+    }
+
+    .btn-dark{
+      background:var(--soft);
+      color:var(--text);
+      font-weight:700;
+    }
+
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    #runaway{
+      position:relative;
+      transition:transform .15s ease;
+    }
+
+    .progress-wrap{
+      width:min(620px,100%);
+      margin:34px auto 0;
+      text-align:left;
+    }
+
+    .progress-meta{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      color:var(--muted);
+      font-size:.9rem;
+      font-weight:700;
+      margin-bottom:10px;
+    }
+
+    .progress{
+      height:10px;
+      overflow:hidden;
+      border-radius:999px;
+      background:#171a1f;
+      border:1px solid var(--line);
+    }
+
+    .progress-fill{
+      width:0;
+      height:100%;
+      background:linear-gradient(90deg,#666c75,#f3f4f6);
+      border-radius:inherit;
+      transition:width .16s linear;
+    }
+
+    .logs{
+      width:min(620px,100%);
+      min-height:170px;
+      margin:24px auto 0;
+      padding:18px;
+      background:rgba(255,255,255,.025);
+      border:1px solid var(--line);
+      border-radius:18px;
+      color:#a7acb5;
+      text-align:left;
+      font-family:"SFMono-Regular",Consolas,monospace;
+      font-size:.88rem;
+      line-height:1.7;
+    }
+
+    .log-line{
+      opacity:0;
+      transform:translateY(6px);
+      animation:lineIn .28s ease forwards;
+    }
+
+    @keyframes lineIn{
+      to{opacity:1;transform:none}
+    }
+
+    .metrics{
+      margin-top:28px;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .metric{
+      padding:22px;
+      background:var(--soft);
+      border:1px solid var(--line);
+      border-radius:20px;
+      text-align:left;
+    }
+
+    .metric span{
+      display:block;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.11em;
+      font-size:.72rem;
+      font-weight:800;
+    }
+
+    .metric strong{
+      display:block;
+      margin-top:12px;
+      font-size:clamp(1.8rem,5vw,3.2rem);
+      letter-spacing:-.04em;
+    }
+
+    .identity-grid{
+      margin-top:28px;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .identity-card{
+      min-height:150px;
+      padding:24px;
+      color:var(--text);
+      background:var(--soft);
+      border:1px solid var(--line);
+      border-radius:20px;
+      cursor:pointer;
+      text-align:left;
+      transition:.2s ease;
+    }
+
+    .identity-card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(255,255,255,.22);
+    }
+
+    .identity-card strong{
+      display:block;
+      margin-bottom:8px;
+      font-size:1.3rem;
+    }
+
+    .identity-card span{
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .profile-card{
+      width:min(700px,100%);
+      padding:28px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:24px;
+      text-align:left;
+    }
+
+    .profile-card h2{
+      margin:0;
+      font-size:clamp(2.4rem,7vw,4.2rem);
+      letter-spacing:-.05em;
+    }
+
+    .profile-card p{
+      color:var(--muted);
+      line-height:1.7;
+    }
+
+    .social-list{
+      margin-top:20px;
+      display:grid;
+      gap:10px;
+    }
+
+    .social-link{
+      padding:14px 15px;
+      color:var(--text);
+      background:var(--soft);
+      border:1px solid var(--line);
+      border-radius:14px;
+      text-decoration:none;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      transition:.2s ease;
+    }
+
+    .social-link:hover{
+      transform:translateX(4px);
+      border-color:rgba(255,255,255,.2);
+    }
+
+    .social-link img{
+      width:22px;
+      height:22px;
+      filter:invert(1);
+      opacity:.92;
+    }
+
+    .social-link span:last-child{
+      margin-left:auto;
+      color:var(--muted);
+    }
+
+    .back-row{
+      margin-top:20px;
+    }
+
+    .ali-message{
+      text-align:center;
+      padding:50px 20px;
+    }
+
+    .ali-message h2{
+      font-size:clamp(2.5rem,8vw,5rem);
+    }
+
+    .ali-status{
+      min-height:24px;
+      margin-top:12px;
+      color:var(--muted);
+      font-size:.92rem;
+    }
+
+    .fine{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:14px;
+      text-align:center;
+      color:#5e646d;
+      font-size:.74rem;
+      letter-spacing:.04em;
+      pointer-events:none;
+    }
+
+    @media(max-width:760px){
+      .metrics,
+      .identity-grid{
+        grid-template-columns:1fr;
+      }
+
+      .screen{
+        min-height:520px;
+      }
+
+      .profile-card{
+        padding:22px;
+      }
+    }
+
+    @media(max-width:520px){
+      .button-row{
+        display:grid;
+      }
+
+      .btn{
+        width:100%;
+      }
+
+      h1{
+        font-size:clamp(3.2rem,18vw,5.2rem);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="screen active" id="landing">
+      <div class="center">
+        <div class="eyebrow">private page</div>
+        <h1>NOTHING'S HERE</h1>
+        <div class="ghost-line">...or maybe there is.</div>
+
+        <div class="button-row" id="landingButtons">
+          <button class="btn btn-primary" id="continueBtn">continue</button>
+          <button class="btn btn-dark" id="runaway">leave this page</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="loading">
+      <div class="center">
+        <div class="eyebrow">one moment</div>
+        <h1 style="font-size:clamp(3rem,10vw,6rem)">initializing...</h1>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="statusText">preparing</span>
+            <strong id="percent">0%</strong>
+          </div>
+
+          <div class="progress">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="logs" id="logs">
+          <div>&gt; waiting for permission...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="analysis">
+      <div class="analysis">
+        <div class="eyebrow">analysis complete</div>
+        <h2>You weren't supposed to find this page.</h2>
+
+        <p class="subtitle" style="margin-left:0;text-align:left">
+          But since you're already here, we ran a completely unnecessary curiosity test.
+        </p>
+
+        <div class="metrics">
+          <div class="metric">
+            <span>Curiosity</span>
+            <strong>100%</strong>
+          </div>
+
+          <div class="metric">
+            <span>Self control</span>
+            <strong>2%</strong>
+          </div>
+
+          <div class="metric">
+            <span>Stalking probability</span>
+            <strong>98.7%</strong>
+          </div>
+        </div>
+
+        <div class="button-row" style="justify-content:flex-start">
+          <button class="btn btn-primary" id="analysisContinue">continue</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="identity">
+      <div class="identity">
+        <div class="eyebrow">final question</div>
+        <h2>How do you know me?</h2>
+
+        <div class="identity-grid">
+          <button class="identity-card" data-screen="dazel">
+            <strong>Dazel</strong>
+            <span>Streaming and creator side.</span>
+          </button>
+
+          <button class="identity-card" data-screen="cartier">
+            <strong>Cart1er</strong>
+            <span>Socials, Telegram, and Spotify.</span>
+          </button>
+
+          <button class="identity-card" data-screen="ali">
+            <strong>Ali</strong>
+            <span>Something else entirely.</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="dazel">
+      <div class="profile-card">
+        <div class="eyebrow">Dazel</div>
+        <h2>you found the creator side.</h2>
+        <p>These are the actual links.</p>
+
+        <div class="social-list">
+          <a class="social-link" href="https://www.tiktok.com/@dazelxml" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/tiktok.svg" alt="">
+            <strong>TikTok — @dazelxml</strong>
+            <span>↗</span>
+          </a>
+
+          <a class="social-link" href="https://www.youtube.com/@dazelxml" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/youtube.svg" alt="">
+            <strong>YouTube — @dazelxml</strong>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="back-row">
+          <button class="btn btn-dark normal-back">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="cartier">
+      <div class="profile-card">
+        <div class="eyebrow">Cart1er</div>
+        <h2>you made it through.</h2>
+        <p>These are the actual links.</p>
+
+        <div class="social-list">
+          <a class="social-link" href="https://www.instagram.com/decartierrr/" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/instagram.svg" alt="">
+            <strong>Instagram — @decartierrr</strong>
+            <span>↗</span>
+          </a>
+
+          <a class="social-link" href="https://www.tiktok.com/@aliiyourbae" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/tiktok.svg" alt="">
+            <strong>TikTok — @aliiyourbae</strong>
+            <span>↗</span>
+          </a>
+
+          <a class="social-link" href="https://t.me/valhallagroupx" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/telegram.svg" alt="">
+            <strong>Telegram — valhallagroupx</strong>
+            <span>↗</span>
+          </a>
+
+          <a class="social-link" href="https://open.spotify.com/user/62sosr22ko2z4idqadvijrrmv?si=81fdc35bd1d1428e" target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/spotify.svg" alt="">
+            <strong>Spotify — Cart1er</strong>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="back-row">
+          <button class="btn btn-dark normal-back">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="ali">
+      <div class="profile-card ali-message">
+        <div class="eyebrow">Ali</div>
+        <h2>I'm not here anymore</h2>
+        <p>Goodbye.</p>
+
+        <div class="ali-status" id="aliStatus"></div>
+
+        <div class="back-row">
+          <button class="btn btn-dark" id="aliBack">Back</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="fine">no tracking • no data collection</div>
+
+  <audio id="aliAudio" preload="auto">
+    <source src="audio.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const continueBtn = document.getElementById("continueBtn");
+    const runaway = document.getElementById("runaway");
+    const landingButtons = document.getElementById("landingButtons");
+    const progressFill = document.getElementById("progressFill");
+    const percent = document.getElementById("percent");
+    const statusText = document.getElementById("statusText");
+    const logs = document.getElementById("logs");
+    const analysisContinue = document.getElementById("analysisContinue");
+    const aliBack = document.getElementById("aliBack");
+    const aliAudio = document.getElementById("aliAudio");
+    const aliStatus = document.getElementById("aliStatus");
+
+    let aliLocked = false;
+
+    function showScreen(id){
+      screens.forEach(screen => screen.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function addLog(text,delay){
+      setTimeout(() => {
+        const line = document.createElement("div");
+        line.className = "log-line";
+        line.textContent = "> " + text;
+        logs.appendChild(line);
+        logs.scrollTop = logs.scrollHeight;
+      },delay);
+    }
+
+    function moveRunaway(){
+      const maxX = Math.max(80, landingButtons.clientWidth - runaway.offsetWidth);
+      const x = Math.floor(Math.random() * maxX) - maxX / 2;
+      const y = Math.floor(Math.random() * 100) - 50;
+
+      runaway.style.transform = `translate(${x}px,${y}px)`;
+
+      const labels = [
+        "not so fast",
+        "really?",
+        "you looked curious",
+        "nice try",
+        "still here?"
+      ];
+
+      runaway.textContent = labels[Math.floor(Math.random() * labels.length)];
+    }
+
+    runaway.addEventListener("mouseenter",moveRunaway);
+    runaway.addEventListener("click",moveRunaway);
+    runaway.addEventListener("touchstart",event => {
+      event.preventDefault();
+      moveRunaway();
+    });
+
+    continueBtn.addEventListener("click",() => {
+      showScreen("loading");
+
+      logs.innerHTML = "<div>&gt; initialization started...</div>";
+      progressFill.style.width = "0%";
+      percent.textContent = "0%";
+
+      const messages = [
+        ["checking visitor...",500],
+        ["finding reason for being here...",1100],
+        ["measuring curiosity...",1700],
+        ["checking self control...",2300],
+        ["calculating stalking probability...",2900],
+        ["finalizing analysis...",3500]
+      ];
+
+      messages.forEach(([message,delay]) => addLog(message,delay));
+
+      let value = 0;
+
+      const timer = setInterval(() => {
+        value += Math.floor(Math.random() * 7) + 4;
+        if(value > 100) value = 100;
+
+        progressFill.style.width = value + "%";
+        percent.textContent = value + "%";
+
+        if(value < 25) statusText.textContent = "checking visitor";
+        else if(value < 50) statusText.textContent = "finding reason";
+        else if(value < 75) statusText.textContent = "measuring curiosity";
+        else if(value < 100) statusText.textContent = "finalizing";
+        else statusText.textContent = "complete";
+
+        if(value === 100){
+          clearInterval(timer);
+          setTimeout(() => showScreen("analysis"),700);
+        }
+      },120);
+    });
+
+    analysisContinue.addEventListener("click",() => showScreen("identity"));
+
+    document.querySelectorAll("[data-screen]").forEach(button => {
+      button.addEventListener("click",() => showScreen(button.dataset.screen));
+    });
+
+    document.querySelectorAll(".normal-back").forEach(button => {
+      button.addEventListener("click",() => showScreen("identity"));
+    });
+
+    aliBack.addEventListener("click",async () => {
+      if(aliLocked) return;
+
+      aliLocked = true;
+      aliBack.disabled = true;
+      aliBack.textContent = "Error";
+      aliStatus.textContent = "Something went wrong. Try again in 4 seconds.";
+
+      try{
+        aliAudio.currentTime = 0;
+        await aliAudio.play();
+      }catch(error){
+        aliStatus.textContent = "Audio was blocked by the browser. Try tapping again after 4 seconds.";
+      }
+
+      setTimeout(() => {
+        aliLocked = false;
+        aliBack.disabled = false;
+        aliBack.textContent = "Back";
+        aliStatus.textContent = "";
+      },4000);
+    });
+  </script>
+</body>
+</html>
